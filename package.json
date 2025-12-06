@@ -1,0 +1,23 @@
+{
+  "name": "amandaform",
+  "version": "1.0.0",
+  "description": "amanda form ",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build-css": "tailwindcss -i ./public/css/input.css -o ./public/css/output.css --watch",
+    "serve-php": "php spark serve",
+    "dev": "concurrently \"npm run build-css\" \"npm run serve-php\""
+  },
+  "author": "salman asmandi",
+  "license": "ISC",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.1.17",
+    "tailwindcss": "^4.1.17"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
