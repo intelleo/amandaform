@@ -9,8 +9,8 @@ class FormList extends BaseController
     public function index()
     {
         $data = [
-            'title' => 'Daftar Form',
-            'meta_description' => 'Kelola dan lihat semua form yang telah Anda buat di AmandaForm',
+            'title' => 'Halaman Form',
+            'meta_description' => '',
             
             // Form list data (nanti dari database)
             'forms' => [],

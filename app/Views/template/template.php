@@ -22,7 +22,7 @@
             <div class="flex flex-col h-full">
                 <!-- Logo -->
                 <div class="w-full flex justify-center items-center h-[70px] border-b border-gray-200 overflow-hidden">
-                    <img src="<?= base_url('img/logohitam.png') ?>" id="sidebarLogo" alt="Logo" class="w-[5rem] transition-all duration-300">
+                    <img src="<?= base_url('img/logohitam.png') ?>" id="sidebarLogo" alt="Logo" class="w-[5rem] lg:w-[5rem] transition-all duration-300">
                 </div>
 
                 <!-- Menu Label -->
@@ -120,7 +120,7 @@
                         <!-- User Profile -->
                         <div class="flex items-center gap-2 sm:gap-3 cursor-pointer hover:bg-gray-50 rounded-lg p-2 transition-colors">
                             <div class="hidden sm:block text-right">
-                                <p class="text-sm font-medium text-gray-800">Musharaf</p>
+                                <p class="text-sm font-medium text-gray-800">Salman Asmandi</p>
                             </div>
                             <img src="<?= base_url('img/user.png') ?>" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-gray-200">
                             <i class="fas fa-chevron-down text-xs text-gray-400 hidden sm:block"></i>

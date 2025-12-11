@@ -8,15 +8,9 @@
 
 <?= $this->section('content') ?>
 <!-- Header -->
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p class="text-gray-600 mt-1">Selamat datang kembali! Berikut ringkasan aktivitas Anda.</p>
-    </div>
-    <button class="bg-[#FFA15E] hover:bg-[#f7924b] text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
-        <i class="fas fa-plus"></i>
-        <span>Buat Form Baru</span>
-    </button>
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+    <p class="text-gray-600 mt-1">Selamat datang kembali! Berikut ringkasan aktivitas Anda.</p>
 </div>
 
 <!-- Stats Cards -->

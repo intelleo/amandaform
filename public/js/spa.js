@@ -21,7 +21,6 @@ let isLoading = false;
 
 // Fungsi untuk mendapatkan base URL
 function getBaseUrl() {
-  // Ambil base URL dari tag <base> jika ada, atau dari window.location
   const baseTag = document.querySelector("base");
   if (baseTag) {
     return baseTag.href;
@@ -86,7 +85,7 @@ async function loadPageContent(apiEndpoint) {
     const response = await fetch(url, {
       method: "GET",
       headers: {
-        "X-Requested-With": "XMLHttpRequest", // Menandakan ini AJAX request
+        "X-Requested-With": "XMLHttpRequest",
       },
     });
 
@@ -121,12 +120,10 @@ function extractMetadata(html) {
 
 // Fungsi untuk apply metadata ke halaman
 function applyMetadata(metadata) {
-  // Update page title
   if (metadata.title) {
     document.title = metadata.title;
   }
 
-  // Update meta description
   let metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc && metadata.metaDescription) {
     metaDesc.content = metadata.metaDescription;
@@ -137,7 +134,6 @@ function applyMetadata(metadata) {
     document.head.appendChild(metaDesc);
   }
 
-  // Update meta keywords
   let metaKeys = document.querySelector('meta[name="keywords"]');
   if (metaKeys && metadata.metaKeywords) {
     metaKeys.content = metadata.metaKeywords;
@@ -149,18 +145,46 @@ function applyMetadata(metadata) {
   }
 }
 
-// Fungsi untuk extract content dari HTML (tanpa head)
+// Fungsi untuk extract content dari HTML
 function extractContent(html) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
 
-  // Ambil content dari body atau dari .page-wrapper
-  const pageWrapper = doc.querySelector(".page-wrapper");
-  if (pageWrapper) {
-    return pageWrapper.innerHTML;
-  }
+  // Ambil semua content dari body (termasuk modal dll)
+  // Tapi exclude script tags karena sudah di-handle terpisah
+  const body = doc.body.cloneNode(true);
 
-  return doc.body.innerHTML;
+  // Remove script tags dari clone
+  const scripts = body.querySelectorAll("script");
+  scripts.forEach((script) => script.remove());
+
+  return body.innerHTML;
+}
+
+// Fungsi untuk extract dan load scripts dari HTML
+function extractAndLoadScripts(html) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+
+  // Cari semua script tags
+  const scripts = doc.querySelectorAll("script");
+
+  scripts.forEach((scriptTag) => {
+    const newScript = document.createElement("script");
+
+    // Copy attributes (src, type, dll)
+    Array.from(scriptTag.attributes).forEach((attr) => {
+      newScript.setAttribute(attr.name, attr.value);
+    });
+
+    // Copy content untuk inline scripts
+    if (scriptTag.textContent) {
+      newScript.textContent = scriptTag.textContent;
+    }
+
+    // Append ke body untuk execute
+    document.body.appendChild(newScript);
+  });
 }
 
 // ============================================
@@ -169,7 +193,7 @@ function extractContent(html) {
 
 // Fungsi untuk render halaman
 async function renderPage(route) {
-  if (isLoading) return; // Prevent multiple simultaneous loads
+  if (isLoading) return;
 
   const appContainer = document.getElementById("app-content");
   if (!appContainer) return;
@@ -180,7 +204,6 @@ async function renderPage(route) {
   appContainer.style.opacity = "0";
   isLoading = true;
 
-  // Tampilkan loading setelah fade out
   setTimeout(async () => {
     showLoading();
 
@@ -192,11 +215,14 @@ async function renderPage(route) {
       const metadata = extractMetadata(html);
       const content = extractContent(html);
 
-      // Apply metadata (update title, meta tags)
+      // Apply metadata
       applyMetadata(metadata);
 
       // Render konten
       appContainer.innerHTML = content;
+
+      // Extract dan load scripts
+      extractAndLoadScripts(html);
 
       // Fade in
       appContainer.style.opacity = "1";
@@ -206,7 +232,6 @@ async function renderPage(route) {
       currentPage = pageName;
       updateActiveNavigation(pageName);
     } catch (error) {
-      // Tampilkan error
       showError("Gagal memuat halaman. Silakan coba lagi.");
       appContainer.style.opacity = "1";
     } finally {
@@ -217,13 +242,11 @@ async function renderPage(route) {
 
 // Fungsi untuk update active state navigation
 function updateActiveNavigation(page) {
-  // Hapus semua active state
   document.querySelectorAll("nav a").forEach((link) => {
     link.classList.remove("text-[#FFA15E]", "bg-orange-50");
     link.classList.add("text-gray-600");
   });
 
-  // Tambah active state ke link yang sesuai
   const activeLink = document.querySelector(`nav a[data-route="/${page}"]`);
   if (activeLink) {
     activeLink.classList.remove("text-gray-600");
@@ -233,10 +256,7 @@ function updateActiveNavigation(page) {
 
 // Fungsi untuk navigasi
 function navigateTo(route) {
-  // Update URL tanpa reload
   window.history.pushState({}, "", route);
-
-  // Render halaman baru
   renderPage(route);
 }
 
@@ -251,7 +271,6 @@ window.addEventListener("popstate", () => {
 
 // Inisialisasi SPA saat DOM ready
 document.addEventListener("DOMContentLoaded", () => {
-  // Render halaman pertama
   const initialRoute = window.location.pathname;
   renderPage(initialRoute);
 

@@ -29,7 +29,7 @@ function applySidebarState(isCollapsed) {
   const sidebarNavLinks = sidebar.querySelectorAll("nav a");
 
   if (isCollapsed) {
-    // Terapkan mode mini
+    // Terapkan mode mini (Desktop Only)
     sidebar.classList.add("sidebar-collapsed", "lg:w-20");
     sidebar.classList.remove("lg:w-64");
 
@@ -37,24 +37,30 @@ function applySidebarState(isCollapsed) {
     sidebarToggleDesktop?.classList.remove("text-gray-600");
     sidebarToggleDesktop?.classList.add("text-[#FFA15E]");
 
-    // Atur posisi icon di tengah
+    // Atur posisi icon di tengah (Desktop Only)
     sidebarNavLinks.forEach((el) => {
-      el.classList.add("justify-center");
+      el.classList.add("lg:justify-center");
     });
 
-    // Sembunyikan semua elemen text
+    // Sembunyikan semua elemen text (Desktop Only)
+    // HAPUS opacity-0 karena itu menyembunyikan text di mobile juga!
     document.querySelectorAll(".sidebar-text").forEach((el) => {
-      el.classList.add("opacity-0", "lg:hidden");
+      el.classList.add("lg:hidden");
     });
 
-    // Sembunyikan submenu
+    // Sembunyikan submenu (Desktop Only)
     document.querySelectorAll(".sidebar-submenu").forEach((el) => {
       el.classList.add("lg:hidden");
     });
 
-    // Kecilkan ukuran logo
-    document.getElementById("sidebarLogo")?.classList.add("lg:w-10");
-    document.getElementById("sidebarLogo")?.classList.remove("w-[5rem]");
+    // Kecilkan ukuran logo (Desktop Only)
+    // HAPUS remove("w-[5rem]") agar ukuran mobile tetap terjaga!
+    // Ganti class lg:w-[5rem] (desktop besar) menjadi lg:w-10 (desktop kecil)
+    const logo = document.getElementById("sidebarLogo");
+    if (logo) {
+      logo.classList.remove("lg:w-[5rem]");
+      logo.classList.add("lg:w-10");
+    }
   } else {
     // Terapkan mode penuh
     sidebar.classList.remove("sidebar-collapsed", "lg:w-20");
@@ -66,12 +72,12 @@ function applySidebarState(isCollapsed) {
 
     // Kembalikan alignment nav links
     sidebarNavLinks.forEach((el) => {
-      el.classList.remove("justify-center");
+      el.classList.remove("lg:justify-center");
     });
 
     // Tampilkan semua elemen text
     document.querySelectorAll(".sidebar-text").forEach((el) => {
-      el.classList.remove("opacity-0", "lg:hidden");
+      el.classList.remove("lg:hidden");
     });
 
     // Tampilkan submenu
@@ -80,8 +86,11 @@ function applySidebarState(isCollapsed) {
     });
 
     // Kembalikan ukuran logo
-    document.getElementById("sidebarLogo")?.classList.remove("lg:w-10");
-    document.getElementById("sidebarLogo")?.classList.add("w-[5rem]");
+    const logo = document.getElementById("sidebarLogo");
+    if (logo) {
+      logo.classList.remove("lg:w-10");
+      logo.classList.add("lg:w-[5rem]");
+    }
   }
 }
 
