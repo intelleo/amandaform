@@ -22,3 +22,4 @@ $routes->get('/api/pages/dashboard', 'Dashboard::index');
 $routes->get('/api/pages/form', 'FormList::index');
 $routes->get('/api/pages/riwayat', 'History::index');
 $routes->get('/api/pages/profile', 'Profile::index');
+$routes->get('/api/templates/(:num)', 'FormList::getTemplate/$1');

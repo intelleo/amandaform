@@ -86,9 +86,41 @@ if (typeof window !== "undefined" && !window.formModalScriptRunning) {
       }
     }
 
-    function showFormBuilder(template) {
+    async function showFormBuilder(template) {
       const targetElement = document.getElementById("empty-state");
       if (!targetElement) return;
+
+      // Special Layout for "Surat Ijin Tugas" (ID 6)
+      // Fetches HTML from server-side partial view
+      if (template.id === 6) {
+        // Show Loading State
+        targetElement.innerHTML = `
+          <div class="flex flex-col items-center justify-center w-full h-full text-gray-500">
+            <i class="fas fa-spinner fa-spin text-4xl mb-4 text-[#FFA15E]"></i>
+            <p>Memuat formulir...</p>
+          </div>
+        `;
+
+        try {
+          const response = await fetch(`/api/templates/${template.id}`);
+          if (!response.ok) throw new Error("Gagal mengambil template");
+
+          const html = await response.text();
+          if (html.trim()) {
+            targetElement.outerHTML = html;
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+          targetElement.innerHTML = `
+                <div class="text-center text-red-500 p-8">
+                    <p>Terjadi kesalahan saat memuat form.</p>
+                    <button onclick="location.reload()" class="mt-4 underline">Muat Ulang</button>
+                </div>
+            `;
+          return;
+        }
+      }
 
       // Safe access to getQuestions
       const questionsHtml =

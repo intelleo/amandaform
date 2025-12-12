@@ -20,6 +20,25 @@ class FormList extends BaseController
     }
     
     /**
+     * Get specific template HTML
+     * @param int $id
+     */
+    public function getTemplate($id)
+    {
+        // Custom templates map
+        $templates = [
+            6 => 'components/surat_ijin_tugas_form',
+        ];
+
+        if (array_key_exists($id, $templates)) {
+            return view($templates[$id]);
+        }
+
+        // Return empty string or 404 if not found
+        return '';
+    }
+
+    /**
      * Get all forms
      * (Nanti query database)
      */
