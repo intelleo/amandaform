@@ -13,7 +13,7 @@
             <h1 class="text-2xl font-bold text-gray-900"><?= esc($title) ?></h1>
             <p class="text-gray-600 mt-1">Kelola semua form yang telah Anda buat</p>
         </div>
-        <button data-action="create-form" class="bg-[#FFA15E] hover:bg-[#f7924b] text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors cursor-pointer">
+        <button id="create-form-btn" data-action="create-form" class="bg-[#FFA15E] hover:bg-[#f7924b] text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors cursor-pointer">
             <i class="fas fa-plus"></i>
             <span>Buat Form Baru</span>
         </button>

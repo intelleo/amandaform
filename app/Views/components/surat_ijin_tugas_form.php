@@ -1,10 +1,10 @@
-<div class="form-builder-container w-full p-4 md:p-8 overflow-y-auto">
-  <div
-    class="max-w-[300mm] mx-auto bg-white shadow-lg border border-gray-300 p-8 md:p-12 relative"
-  >
+<div class="form-builder-container w-full  md:p-8 overflow-y-auto bg-gray-50 md:bg-transparent">
+  <!-- Desktop Version (visible on medium screens and up) -->
+  <div class="hidden md:block max-w-[300mm] mx-auto bg-white shadow-lg border border-gray-300 p-8 md:p-12 relative">
     <!-- Close Button -->
     <button
-      onclick="location.reload()"
+      id="close-custom-form"
+      type="button"
       class="cursor-pointer absolute top-4 right-4 text-gray-400 hover:text-red-600 transition-colors"
     >
       <i class="fas fa-times text-xl"></i>
@@ -28,7 +28,7 @@
 
     <!-- FORM CONTAINER -->
     <form
-      id="custom-surat-form"
+      id="custom-surat-form-desktop"
       class="space-y-8"
       onsubmit="event.preventDefault();"
     >
@@ -52,19 +52,27 @@
             class="p-2 border-b-1 md:border-b-0 md:border-r-1 border-gray-900 flex flex-col gap-[1rem] justify-center items-center"
           >
             JAM MASUK *)
-            <input
-              type="time"
-              class="font-normal text-center border-0 focus:ring-0 bg-transparent p-2 font-mono"
-            />
+            <div class="flex items-center justify-center gap-1  w-full">
+              <input
+                type="text"
+                class="font-normal outline-0 text-center border-dotted rounded-md border-0 focus:ring-0 bg-transparent focus:border-1 focus:border-[#FFA15E]  font-mono w-[50px] block  "
+                placeholder="08:00"
+              />
+              <span class="font-normal">WITA</span>
+            </div>
           </div>
           <div
             class="p-2 border-b-1 md:border-b-0 md:border-r-1 border-gray-900 flex flex-col gap-[1rem] justify-center items-center"
           >
             JAM KELUAR *)
-            <input
-              type="time"
-              class="font-normal text-center border-0 focus:ring-0 bg-transparent p-2 font-mono"
-            />
+            <div class="flex items-center justify-center gap-2 w-full">
+              <input
+                type="text"
+                class="font-normal outline-0 text-center border-dotted rounded-md border-0 focus:ring-0 bg-transparent focus:border-1 focus:border-[#FFA15E]  font-mono w-[50px] block "
+                placeholder="17:00"
+              />
+              <span class="font-normal">WITA</span>
+            </div>
           </div>
         </div>
       </div>
@@ -138,11 +146,157 @@
         </button>
         <button
           type="button"
+          onclick="submitToPrint()"
           class="px-6 py-2 bg-[#FFA15E] hover:bg-[#f7924b] text-white rounded-lg transition-colors shadow-md cursor-pointer"
         >
-          Publikasikan Form
+          Publikasikan & Cetak PDF
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Version (visible on small screens) -->
+  <div class="md:hidden w-full mx-auto bg-white shadow-md rounded-lg p-4  relative">
+    <!-- Close Button -->
+    <button
+      id="close-custom-form-mobile"
+      type="button"
+      class="cursor-pointer absolute top-4 right-4 text-gray-400 hover:text-red-600 transition-colors"
+    >
+      <i class="fas fa-times text-xl"></i>
+    </button>
+
+    <!-- HEADER -->
+    <div class="text-center pb-6">
+      <img src="../../img/logohitam.png" alt="Logo" class="w-20 mx-auto mb-3" />
+      <h1 class="text-xl font-bold tracking-wider uppercase text-gray-800">
+        Surat Ijin Tugas / Dinas Luar
+      </h1>
+    </div>
+
+    <!-- FORM CONTAINER -->
+    <form id="custom-surat-form-mobile" class="space-y-4" onsubmit="event.preventDefault();">
+      <!-- Tanggal & Jam Section -->
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+          <input
+            type="date"
+            id="tanggal"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-[#FFA15E] focus:border-[#FFA15E] sm:text-sm"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="jam-masuk" class="block text-sm font-medium text-gray-700 mb-1">Jam Masuk *</label>
+            <div class="flex rounded-lg shadow-sm">
+              <input
+                type="text"
+                id="jam-masuk"
+                class="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-[#FFA15E] focus:border-[#FFA15E] sm:text-sm"
+                placeholder="08:00"
+              />
+              <span class="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                WITA
+              </span>
+            </div>
+          </div>
+          <div>
+            <label for="jam-keluar" class="block text-sm font-medium text-gray-700 mb-1">Jam Keluar *</label>
+            <div class="flex rounded-lg shadow-sm">
+              <input
+                type="text"
+                id="jam-keluar"
+                class="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-[#FFA15E] focus:border-[#FFA15E] sm:text-sm"
+                placeholder="17:00"
+              />
+              <span class="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                WITA
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <hr class="border-gray-200" />
+
+      <!-- Details Section -->
+      <div class="space-y-4">
+        <div>
+          <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Nama</label>
+          <input
+            type="text"
+            id="nama"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-[#FFA15E] focus:border-[#FFA15E] sm:text-sm"
+            placeholder="Masukkan nama karyawan"
+          />
+        </div>
+        <div>
+          <label for="nik" class="block text-sm font-medium text-gray-700 mb-1">NIK</label>
+          <input
+            type="text"
+            id="nik"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-[#FFA15E] focus:border-[#FFA15E] sm:text-sm"
+            placeholder="Masukkan Nomor Induk Karyawan"
+          />
+        </div>
+        <div>
+          <label for="jabatan" class="block text-sm font-medium text-gray-700 mb-1">Jabatan / Bagian</label>
+          <input
+            type="text"
+            id="jabatan"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-[#FFA15E] focus:border-[#FFA15E] sm:text-sm"
+            placeholder="Masukkan jabatan atau bagian"
+          />
+        </div>
+        <div>
+          <label for="tujuan" class="block text-sm font-medium text-gray-700 mb-1">Tujuan</label>
+          <textarea
+            id="tujuan"
+            rows="3"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-[#FFA15E] focus:border-[#FFA15E] sm:text-sm resize-none"
+            placeholder="Jelaskan tujuan dan keperluan dinas luar"
+          ></textarea>
+        </div>
+      </div>
+      
+      <!-- Signatures Section (Simplified) -->
+      <!-- <div class="pt-4 space-y-4">
+        <div class="text-center">
+          <p class="text-sm text-gray-600 mb-2">Yang Mengajukan</p>
+          <div class="border-b-2 border-dotted border-gray-400 w-48 mx-auto"></div>
+          <p class="text-xs text-gray-500 mt-1">Karyawan</p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm text-gray-600 mb-2">Mengetahui & Menyetujui</p>
+          <div class="border-b-2 border-dotted border-gray-400 w-48 mx-auto"></div>
+          <p class="text-xs text-gray-500 mt-1">Atasan</p>
+        </div>
+      </div> -->
+
+      <!-- Footer Notes -->
+      <div class="text-xs text-gray-500 italic">
+        <p>*) Wajib diisi dan dicatat oleh Security</p>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="flex gap-3 pt-4">
+        <button
+          type="button"
+          class="flex-1 px-4 py-2 border border-[#FFA15E] text-[#FFA15E] bg-white rounded-lg hover:bg-orange-50 transition-colors cursor-pointer font-medium"
+        >
+          Simpan Draft
+        </button>
+        <button
+          type="button"
+          onclick="submitToPrint()"
+          class="flex-1 px-4 py-2 bg-[#FFA15E] hover:bg-[#e68a41] text-white rounded-lg transition-colors shadow-md cursor-pointer font-medium"
+        >
+          Cetak PDF
         </button>
       </div>
     </form>
   </div>
 </div>
+

@@ -87,19 +87,56 @@ if (typeof window !== "undefined" && !window.formModalScriptRunning) {
     }
 
     async function showFormBuilder(template) {
-      const targetElement = document.getElementById("empty-state");
-      if (!targetElement) return;
+      const emptyState = document.getElementById("empty-state");
+      const createBtn = document.getElementById("create-form-btn");
+      const parentContainer = document.querySelector(".page-content");
+
+      if (!emptyState || !parentContainer) return;
+
+      // Helper to close form builder
+      const closeFormBuilder = () => {
+        const activeForm = document.querySelector(".form-builder-container");
+        if (activeForm) activeForm.remove();
+
+        emptyState.classList.remove("hidden");
+        if (createBtn) createBtn.classList.remove("hidden");
+      };
+
+      // Helper to inject form and set up close handler
+      const injectForm = (html) => {
+        emptyState.classList.add("hidden");
+        if (createBtn) createBtn.classList.add("hidden");
+
+        emptyState.insertAdjacentHTML("afterend", html);
+
+        // Attach close handlers
+        // 1. Custom Form Close Button
+        const customCloseBtn = document.getElementById("close-custom-form");
+        const customCloseBtnMobile = document.getElementById(
+          "close-custom-form-mobile"
+        );
+
+        if (customCloseBtn) {
+          customCloseBtn.addEventListener("click", closeFormBuilder);
+        }
+
+        if (customCloseBtnMobile) {
+          customCloseBtnMobile.addEventListener("click", closeFormBuilder);
+        }
+
+        // 2. Standard Form Close Button (if applicable)
+        const standardCloseBtns = document.querySelectorAll(
+          ".close-standard-form"
+        );
+        standardCloseBtns.forEach((btn) => {
+          btn.addEventListener("click", closeFormBuilder);
+        });
+      };
 
       // Special Layout for "Surat Ijin Tugas" (ID 6)
-      // Fetches HTML from server-side partial view
       if (template.id === 6) {
-        // Show Loading State
-        targetElement.innerHTML = `
-          <div class="flex flex-col items-center justify-center w-full h-full text-gray-500">
-            <i class="fas fa-spinner fa-spin text-4xl mb-4 text-[#FFA15E]"></i>
-            <p>Memuat formulir...</p>
-          </div>
-        `;
+        // Show Loading State (temporarily inside empty state is fine, or overlay)
+        // ideally we might want a spinner, but let's just fetch
 
         try {
           const response = await fetch(`/api/templates/${template.id}`);
@@ -107,29 +144,130 @@ if (typeof window !== "undefined" && !window.formModalScriptRunning) {
 
           const html = await response.text();
           if (html.trim()) {
-            targetElement.outerHTML = html;
+            injectForm(html);
+
+            // --- Logic for Surat Ijin Tugas (ID 6) ---
+
+            // 1. Sync Desktop <-> Mobile Inputs
+            const desktopForm = document.getElementById(
+              "custom-surat-form-desktop"
+            );
+            const mobileForm = document.getElementById(
+              "custom-surat-form-mobile"
+            );
+
+            function syncFormData(sourceForm, targetForm) {
+              const sourceInputs =
+                sourceForm.querySelectorAll("input, textarea");
+              sourceInputs.forEach((sourceInput) => {
+                const targetInput = targetForm.querySelector(
+                  `#${sourceInput.id}`
+                );
+                if (targetInput) {
+                  targetInput.value = sourceInput.value;
+                }
+              });
+            }
+
+            if (desktopForm && mobileForm) {
+              desktopForm.addEventListener("input", () =>
+                syncFormData(desktopForm, mobileForm)
+              );
+              mobileForm.addEventListener("input", () =>
+                syncFormData(mobileForm, desktopForm)
+              );
+            }
+
+            // 2. Bind Name to Signature
+            const nameInputDesktop = document.querySelector(
+              "#custom-surat-form-desktop #nama"
+            );
+            const nameInputMobile = document.querySelector(
+              "#custom-surat-form-mobile #nama"
+            );
+
+            function updateSignature(nameVal) {
+              const display =
+                nameVal && nameVal.trim() !== "" ? nameVal : "Karyawan";
+              const sigDesktop = document.getElementById(
+                "signature-name-desktop"
+              );
+              const sigMobile = document.getElementById(
+                "signature-name-mobile"
+              );
+
+              if (sigDesktop) sigDesktop.textContent = display;
+              if (sigMobile) sigMobile.textContent = display;
+            }
+
+            if (nameInputDesktop)
+              nameInputDesktop.addEventListener("input", (e) =>
+                updateSignature(e.target.value)
+              );
+            if (nameInputMobile)
+              nameInputMobile.addEventListener("input", (e) =>
+                updateSignature(e.target.value)
+              );
+
+            // 3. Define submitToPrint (Global)
+            window.submitToPrint = function () {
+              const form = document.createElement("form");
+              form.method = "POST";
+              form.action = "/form/print-preview";
+              form.target = "_blank";
+
+              const fields = [
+                "tanggal",
+                "jam-masuk",
+                "jam-keluar",
+                "nama",
+                "nik",
+                "jabatan",
+                "tujuan",
+              ];
+
+              fields.forEach((id) => {
+                // Try desktop input first
+                let input = document.querySelector(
+                  `#custom-surat-form-desktop #${id}`
+                );
+                if (!input) {
+                  input = document.querySelector(
+                    `#custom-surat-form-mobile #${id}`
+                  );
+                }
+
+                if (input) {
+                  const hiddenField = document.createElement("input");
+                  hiddenField.type = "hidden";
+                  hiddenField.name = id.replace(/-/g, "_");
+                  hiddenField.value = input.value;
+                  form.appendChild(hiddenField);
+                }
+              });
+
+              document.body.appendChild(form);
+              form.submit();
+              document.body.removeChild(form);
+            };
+
             return;
           }
         } catch (err) {
           console.error(err);
-          targetElement.innerHTML = `
-                <div class="text-center text-red-500 p-8">
-                    <p>Terjadi kesalahan saat memuat form.</p>
-                    <button onclick="location.reload()" class="mt-4 underline">Muat Ulang</button>
-                </div>
-            `;
+          alert("Gagal memuat form. Silakan coba lagi.");
           return;
         }
       }
 
-      // Safe access to getQuestions
+      // Safe access to questions
       const questionsHtml =
         window.FormConfig && window.FormConfig.getQuestions
           ? window.FormConfig.getQuestions(template.id)
           : '<p class="text-gray-500 italic">Gagal memuat pertanyaan.</p>';
 
-      // Standard Form Builder for ALL templates
-      targetElement.outerHTML = `
+      // Standard Form Builder HTML
+      const standardHtml = `
     <div class="form-builder-container">
       <!-- Form Builder Header -->
       <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
@@ -138,7 +276,7 @@ if (typeof window !== "undefined" && !window.formModalScriptRunning) {
             <h2 class="text-xl font-bold text-gray-900">Buat Form: ${template.name}</h2>
             <p class="text-sm text-gray-600 mt-1">${template.description}</p>
           </div>
-          <button onclick="location.reload()" class="text-gray-600 hover:text-gray-900 transition-colors">
+          <button type="button" class="close-standard-form text-gray-600 hover:text-gray-900 transition-colors">
             <i class="fas fa-times text-xl"></i>
           </button>
         </div>
@@ -180,7 +318,7 @@ if (typeof window !== "undefined" && !window.formModalScriptRunning) {
       
       <!-- Action Buttons -->
       <div class="flex items-center justify-between">
-        <button onclick="location.reload()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+        <button type="button" class="close-standard-form px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
           Batal
         </button>
         <div class="flex gap-3">
@@ -194,6 +332,8 @@ if (typeof window !== "undefined" && !window.formModalScriptRunning) {
       </div>
     </div>
   `;
+
+      injectForm(standardHtml);
     }
 
     // ============================================
